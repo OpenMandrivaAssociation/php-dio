@@ -1,19 +1,19 @@
 %define modname dio
-%define dirname %{modname}
 %define soname %{modname}.so
 %define inifile 17_%{modname}.ini
+%define _disable_ld_no_undefined 1
 
 Summary:	Direct I/O extension module for PHP
 Name:		php-%{modname}
-Version:	0.1.0
+Version:	0.3.0
 Release:	1
 Group:		Development/PHP
 License:	PHP License
 URL:		https://pecl.php.net/package/dio
 Source0:	http://pecl.php.net/get/%{modname}-%{version}.tgz
+Patch0:		dio-0.3.0-stream-close.patch
 BuildRequires:	autoconf
 BuildRequires:	automake
-BuildRequires:	libtool-base
 BuildRequires:	slibtool
 BuildRequires:	make
 BuildRequires:	php-devel >= 3:5.2.0
@@ -29,16 +29,17 @@ cases, the standard filesystem functions are more than adequate.
 %prep
 
 %setup -q -n dio-%{version}
+%patch 0 -p1
 [ "../package*.xml" != "/" ] && mv ../package*.xml .
 
 %build
 %serverbuild
 
 phpize
-%configure2_5x --with-libdir=%{_lib} \
+%configure --with-libdir=%{_lib} \
     --with-%{modname}=shared,%{_prefix}
 
-%make
+%make_build LIBTOOL=slibtool
 mv modules/*.so .
 
 %install
